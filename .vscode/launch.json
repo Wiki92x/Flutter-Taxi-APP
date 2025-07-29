@@ -1,0 +1,49 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Rider App",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main_rider.dart",
+            "args": [
+                "--dart-define=FLAVOR=rider"
+            ]
+        },
+        {
+            "name": "Driver App",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main_driver.dart",
+            "args": [
+                "--dart-define=FLAVOR=driver"
+            ]
+        },
+        {
+            "name": "General App",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart"
+        },
+        {
+            "name": "Rider App (profile)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile",
+            "program": "lib/main_rider.dart",
+            "args": [
+                "--dart-define=FLAVOR=rider"
+            ]
+        },
+        {
+            "name": "Driver App (profile)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile",
+            "program": "lib/main_driver.dart",
+            "args": [
+                "--dart-define=FLAVOR=driver"
+            ]
+        }
+    ]
+}

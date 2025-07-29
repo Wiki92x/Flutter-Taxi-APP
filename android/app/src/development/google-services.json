@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "927963060679",
+    "project_id": "ahmad-taxi-app",
+    "storage_bucket": "ahmad-taxi-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:927963060679:android:1579a0547b41e60f8061e2",
+        "android_client_info": {
+          "package_name": "com.ahmed.taxiapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "927963060679-lp9hqggg3rpisjv64ckqurblaitfhvuu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9QCTXksddsJhLGNnlvLsfm3Nz6ZwMhOM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "927963060679-lp9hqggg3rpisjv64ckqurblaitfhvuu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "927963060679-o9it02ou9rc4a3reg3dbrm6tqs2bssob.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.ahmed.taxiapp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

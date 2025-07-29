@@ -1,0 +1,40 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "shell",
+			"command": "flutter run -d macos",
+			"label": "Run Taxi App",
+			"group": "build",
+			"isBackground": true
+		},
+		{
+			"type": "shell",
+			"command": "flutter run -t lib/main_rider.dart --dart-define=FLAVOR=rider",
+			"label": "Run Rider App",
+			"group": "build",
+			"isBackground": true
+		},
+		{
+			"type": "shell",
+			"command": "flutter run -t lib/main_driver.dart --dart-define=FLAVOR=driver",
+			"label": "Run Driver App",
+			"group": "build",
+			"isBackground": true
+		},
+		{
+			"type": "shell",
+			"command": "flutter run -t lib/main_rider.dart --dart-define=FLAVOR=rider -d macos",
+			"label": "Run Rider App (macOS)",
+			"group": "build",
+			"isBackground": true
+		},
+		{
+			"type": "shell",
+			"command": "flutter run -t lib/main_driver.dart --dart-define=FLAVOR=driver -d macos",
+			"label": "Run Driver App (macOS)",
+			"group": "build",
+			"isBackground": true
+		}
+	]
+}

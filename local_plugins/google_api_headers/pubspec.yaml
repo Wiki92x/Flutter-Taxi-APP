@@ -1,0 +1,37 @@
+name: google_api_headers
+description: A Flutter plugin for generating Google API headers with app-restricted keys.
+version: 1.6.0
+homepage: https://github.com/zeshuaro/google_api_headers
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  package_info_plus: ^4.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+  build_runner: ^2.4.6
+  mocktail: ^1.0.1
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.github.zeshuaro.google_api_headers
+        pluginClass: GoogleApiHeadersPlugin
+      ios:
+        default_package: google_api_headers
+      web:
+        default_package: google_api_headers
+      macos:
+        default_package: google_api_headers
+      windows:
+        default_package: google_api_headers
+      linux:
+        default_package: google_api_headers

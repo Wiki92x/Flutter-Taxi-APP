@@ -1,0 +1,9 @@
+{
+  "name": "firebase-account-setup",
+  "version": "1.0.0",
+  "description": "Setup Firebase test accounts for Ahmed Taxi app",
+  "main": "setup_firebase_accounts.js",
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}

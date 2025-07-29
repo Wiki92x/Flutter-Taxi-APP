@@ -1,0 +1,29 @@
+--- a/lib/features/rider/screens/ride_booking_screen.dart
++++ b/lib/features/rider/screens/ride_booking_screen.dart
+@@ -452,14 +452,20 @@
+       });
+
+       PolylinePoints polylinePoints = PolylinePoints();
+-      PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
+-        'AIzaSyCiq5y0Zwqa6qG83h05YIZ4qarCUC_DPqg',  // Google Maps API key
+-        PointLatLng(_initialPosition.latitude, _initialPosition.longitude),
+-        PointLatLng(_dropoffPosition!.latitude, _dropoffPosition!.longitude),
+-      );
++      // Create a request with proper parameters
++      final origin = PointLatLng(_initialPosition.latitude, _initialPosition.longitude);
++      final destination = PointLatLng(_dropoffPosition!.latitude, _dropoffPosition!.longitude);
++      
++      // Manually construct the directions API URL
++      final apiUrl = 'https://maps.googleapis.com/maps/api/directions/json'
++          '?origin=${origin.latitude},${origin.longitude}'
++          '&destination=${destination.latitude},${destination.longitude}'
++          '&key=AIzaSyCiq5y0Zwqa6qG83h05YIZ4qarCUC_DPqg';
++      
++      // Get route points from URL
++      final result = await polylinePoints.getPolylineFromPolylineResult(await http.get(Uri.parse(apiUrl)));
+
+-      if (result.points.isEmpty) {
++      if (result.isEmpty) {
+         throw Exception('No route found between these locations');
+       }
+
