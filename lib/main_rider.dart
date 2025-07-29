@@ -23,7 +23,6 @@ import 'features/auth/services/auth_service.dart';
 import 'firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'services/firebase_service.dart';
-import 'services/auth_firebase_adapter.dart';
 import 'services/ride_firestore_service.dart'; // Add new Firestore service
 import 'utils/app_logger_fixed.dart';
 import 'utils/firebase_flavor_initializer.dart'; // Import the new flavor-aware initializer
