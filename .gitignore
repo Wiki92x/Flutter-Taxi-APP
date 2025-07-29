@@ -43,6 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase credentials and sensitive files
 firebase-service-account.json
-firebase-service-account.json
-*.json
+google-services.json
+GoogleService-Info.plist
+.env
+*.key
+*.p8
+*.p12
