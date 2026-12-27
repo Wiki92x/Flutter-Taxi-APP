@@ -20,3 +20,4 @@ for app in rider driver; do
   adb logcat -d | grep -E "AndroidRuntime|flutter|DEBUG  " | head -60 | tee shots/$app-errors.txt
   adb shell pidof com.ahmadtaxi.$app || { echo "$app is not running"; exit 1; }
 done
+# checked against the all-processor build
