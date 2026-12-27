@@ -39,7 +39,7 @@ jobs:
       - run: |
           for app in rider driver; do
             flutter build apk --release --flavor $app -t lib/main_$app.dart \
-              --target-platform android-arm,android-arm64 --build-number ${{ github.run_number }}
+              --target-platform android-arm,android-arm64,android-x64 --build-number ${{ github.run_number }}
           done
       - name: Put the APKs on their own branch
         run: |
