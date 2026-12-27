@@ -6,7 +6,6 @@ import '../core/iraq.dart';
 import '../core/lang.dart';
 import '../data/accounts.dart';
 import '../data/models.dart';
-import 'theme.dart';
 import 'widgets.dart';
 
 class AuthScreen extends StatefulWidget {
