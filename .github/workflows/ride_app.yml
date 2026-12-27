@@ -1,0 +1,97 @@
+name: Ride app
+on:
+  push:
+    branches: [ride-app]
+    paths: ['ride_app/**', '.github/workflows/ride_app.yml']
+permissions:
+  contents: write
+defaults:
+  run:
+    working-directory: ride_app
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.32.8, cache: true }
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+        working-directory: ride_app/rules_test
+      - run: ./rules_test/node_modules/.bin/firebase emulators:exec --project ahmad-taxi-app --only firestore "npm --prefix rules_test test"
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.32.8, cache: true }
+      - run: |
+          for app in rider driver; do
+            flutter build apk --release --flavor $app -t lib/main_$app.dart \
+              --target-platform android-arm,android-arm64 --build-number ${{ github.run_number }}
+          done
+      - name: Put the APKs on their own branch
+        run: |
+          mkdir /tmp/out && cp build/app/outputs/flutter-apk/app-{rider,driver}-release.apk /tmp/out
+          cd /tmp/out && git init -q -b apk && git add . 
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "APKs for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
+
+  ride:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: { app: [rider, driver] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            17
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.32.8, cache: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+        working-directory: ride_app/rules_test
+      - name: Build first, so the phone emulator isn't fighting for memory
+        run: |
+          flutter build apk --debug --flavor ${{ matrix.app }} -t integration_test/${{ matrix.app }}_test.dart \
+            --target-platform android-x64 --dart-define=EMULATOR=10.0.2.2
+      - name: Start the local Firebase
+        run: |
+          JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH nohup ./rules_test/node_modules/.bin/firebase emulators:start --project ahmad-taxi-app > firebase.log 2>&1 &
+          for i in $(seq 60); do curl -s localhost:8080 >/dev/null && curl -s localhost:9099 >/dev/null && exit 0; sleep 2; done
+          cat firebase.log; exit 1
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          working-directory: ride_app
+          script: ./integration_test/run.sh ${{ matrix.app }}
+      - name: Put the pictures on their own branch
+        if: always()
+        run: |
+          mkdir -p shots && cp firebase.log shots/ ; cd shots && git init -q -b shots-${{ matrix.app }} && git add .
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-${{ matrix.app }}

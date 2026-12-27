@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && uid() == userId;
+      allow create: if signedIn() && uid() == userId
+        && request.resource.data.role in ['rider', 'driver'];
+      allow update: if signedIn() && uid() == userId
+        && request.resource.data.role == resource.data.role;
+    }
+
+    match /drivers/{driverId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && uid() == driverId && me().role == 'driver';
+    }
+
+    match /rides/{rideId} {
+      allow read: if signedIn() && (
+        resource.data.riderId == uid()
+        || resource.data.driverId == uid()
+        || (resource.data.status == 'requested' && me().role == 'driver'));
+
+      allow create: if signedIn()
+        && me().role == 'rider'
+        && request.resource.data.riderId == uid()
+        && request.resource.data.driverId == null
+        && request.resource.data.status == 'requested'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.fare is int
+        && request.resource.data.fare >= 1000
+        && request.resource.data.keys().hasOnly(['riderId', 'riderName', 'pickup',
+             'dropoff', 'vehicle', 'fare', 'km', 'minutes', 'status', 'driverId', 'createdAt']);
+
+      allow update: if signedIn() && (accepting() || driving() || riderCancels() || rating());
+
+      function accepting() {
+        return resource.data.status == 'requested'
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.driverId == uid()
+          && me().role == 'driver'
+          && changedOnly(['status', 'driverId', 'driverName', 'driverPhone', 'car',
+               'plate', 'driverLat', 'driverLng', 'acceptedAt']);
+      }
+      function driving() {
+        let was = resource.data.status;
+        let now = request.resource.data.status;
+        return resource.data.driverId == uid()
+          && changedOnly(['status', 'driverLat', 'driverLng', 'arrivedAt', 'startedAt',
+               'completedAt', 'cancelledAt', 'cancelledBy'])
+          && ((was == now && was in ['accepted', 'arrived', 'started'])
+            || (was == 'accepted' && now == 'arrived')
+            || (was == 'arrived' && now == 'started')
+            || (was == 'started' && now == 'completed')
+            || (was in ['accepted', 'arrived'] && now == 'cancelled'));
+      }
+      function riderCancels() {
+        return resource.data.riderId == uid()
+          && resource.data.status in ['requested', 'accepted', 'arrived']
+          && request.resource.data.status == 'cancelled'
+          && changedOnly(['status', 'cancelledAt', 'cancelledBy']);
+      }
+      function rating() {
+        return resource.data.riderId == uid()
+          && resource.data.status == 'completed'
+          && !('rating' in resource.data)
+          && changedOnly(['rating'])
+          && request.resource.data.rating in [1, 2, 3, 4, 5];
+      }
+
+      match /contact/rider {
+        allow read: if signedIn() && (
+          get(/databases/$(database)/documents/rides/$(rideId)).data.riderId == uid()
+          || get(/databases/$(database)/documents/rides/$(rideId)).data.driverId == uid());
+        allow create: if signedIn()
+          && getAfter(/databases/$(database)/documents/rides/$(rideId)).data.riderId == uid();
+      }
+    }
+  }
+}
