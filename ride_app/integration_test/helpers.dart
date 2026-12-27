@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ahmad_taxi/app.dart';
 import 'package:ahmad_taxi/core/config.dart';
 import 'package:ahmad_taxi/core/lang.dart';
@@ -70,8 +72,8 @@ Future<void> shot(WidgetTester t, String name) async {
     await t.pump(const Duration(milliseconds: 100));
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
-  // ignore: avoid_print
-  print('SHOT $name');
+  // Straight to the phone's log; a plain print is held back by the test.
+  Zone.root.print('SHOT $name');
   for (var i = 0; i < 25; i++) {
     await t.pump(const Duration(milliseconds: 100));
     await Future<void>.delayed(const Duration(milliseconds: 100));
