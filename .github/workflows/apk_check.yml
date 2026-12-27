@@ -1,0 +1,31 @@
+name: APK check
+on:
+  push:
+    branches: [ride-app]
+    paths: ['.github/workflows/apk_check.yml', 'ride_app/integration_test/apk_check.sh']
+permissions:
+  contents: write
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: apk, path: apk }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash ride_app/integration_test/apk_check.sh
+      - if: always()
+        run: |
+          mkdir -p shots && cd shots && git init -q -b shots-apk && git add .
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-apk
