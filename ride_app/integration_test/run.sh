@@ -12,11 +12,16 @@ adb emu geo fix 44.3661 33.3152
     sleep 2
   done ) &
 loop=$!
+# flutter test holds back its output, so pictures are simply taken all along.
+( n=100; while true; do
+    if adb shell dumpsys activity activities 2>/dev/null | grep -q "ResumedActivity.*com.ahmadtaxi"; then
+      adb exec-out screencap -p > shots/$app-$n.png; n=$((n+1))
+    fi
+    sleep 2
+  done ) &
+pics=$!
 flutter test integration_test/${app}_test.dart --flavor $app \
-  --dart-define=EMULATOR=10.0.2.2 2>&1 | while IFS= read -r row; do
-    echo "$row"
-    case "$row" in *"SHOT "*) adb exec-out screencap -p > "shots/${row##*SHOT }.png" ;; esac
-  done
-code=${PIPESTATUS[0]}
-kill $loop
+  --dart-define=EMULATOR=10.0.2.2
+code=$?
+kill $loop $pics
 exit $code

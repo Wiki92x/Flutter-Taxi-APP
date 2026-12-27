@@ -88,8 +88,10 @@ class _AuthScreenState extends State<AuthScreen> {
         body: SafeArea(
           child: Form(
             key: _form,
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -141,6 +143,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   child: Text(tr(_signup ? 'toLogin' : 'toSignup')),
                 ),
               ],
+              ),
             ),
           ),
         ),
