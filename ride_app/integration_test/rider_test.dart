@@ -17,11 +17,11 @@ void main() {
     await tapKey(t, 'switch');
     await shot(t, 'rider-1-signup');
     await fill(t, 'name', 'Zainab Kareem');
-    await fill(t, 'phone', '0770 555 1234');
+    await fill(t, 'phone', '0770 $runDigits');
     await fill(t, 'password', 'secret12');
     await tapKey(t, 'submit');
 
-    final driver = await otherPerson(Role.driver, '+9647805556789');
+    final driver = await otherPerson(Role.driver, '+964781$runDigits');
     const start = LatLng(33.3000, 44.3800);
     await driver.goOnline(start);
 
@@ -49,7 +49,7 @@ void main() {
     expect(ride.fare,
         fareIqd(Vehicle.byId('comfort'), ride.km, ride.minutes));
     await driver.accept(ride.id, start);
-    expect(await driver.riderPhone(ride.id), '+9647705551234');
+    expect(await driver.riderPhone(ride.id), '+964770$runDigits');
 
     await see(t, find.text('Hassan Jabbar is on the way'));
     expect(find.text('21 A 48213'), findsOneWidget);
@@ -77,5 +77,6 @@ void main() {
     await tapKey(t, 'request');
     await tapKey(t, 'cancel');
     await see(t, find.byKey(const Key('setPickup')));
+    await driver.goOffline();
   }, timeout: const Timeout(Duration(minutes: 8)));
 }

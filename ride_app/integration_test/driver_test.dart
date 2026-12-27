@@ -9,6 +9,9 @@ import 'package:latlong2/latlong.dart';
 
 import 'helpers.dart';
 
+String _arabic(String digits) =>
+    String.fromCharCodes(digits.codeUnits.map((c) => c - 0x30 + 0x660));
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -17,7 +20,7 @@ void main() {
     await openApp(t, Role.driver, lang: 'ar');
     await tapKey(t, 'switch');
     await fill(t, 'name', 'حسن جبار');
-    await fill(t, 'phone', '٠٧٨٠ ٥٥٥ ٠٠٠٠');
+    await fill(t, 'phone', '٠٧٨٠ ${_arabic(runDigits)}');
     await fill(t, 'password', 'secret12');
     await fill(t, 'car', 'كيا ريو بيضاء');
     await fill(t, 'plate', '21 أ 48213');
@@ -27,7 +30,7 @@ void main() {
     await see(t, find.byKey(const Key('goOffline')));
     await shot(t, 'driver-2-online');
 
-    final rider = await otherPerson(Role.rider, '+9647701112222');
+    final rider = await otherPerson(Role.rider, '+964771$runDigits');
     const from = Place(LatLng(33.3080, 44.3790), 'ساحة التحرير, بغداد');
     const to = Place(LatLng(33.2980, 44.4250), 'زيونة, بغداد');
     final route = await planRoute(from.point, to.point);
@@ -49,7 +52,7 @@ void main() {
     // The rider really receives the driver's position and details.
     final r = (await rider.mine().first).firstWhere((x) => x.id == id);
     expect(r.driverAt, isNotNull);
-    expect(r.driverPhone, '+9647805550000');
+    expect(r.driverPhone, '+964780$runDigits');
     expect(r.plate, '21 أ 48213');
 
     await tapKey(t, 'arrived');

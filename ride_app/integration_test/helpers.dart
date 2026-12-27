@@ -16,6 +16,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 final _screen = GlobalKey();
 
+/// Seven digits that differ on every run, so accounts are always new.
+final runDigits =
+    (DateTime.now().millisecondsSinceEpoch ~/ 100 % 10000000).toString().padLeft(7, '0');
+
 /// Real app on screen; the other person uses the same code without a screen.
 Future<void> openApp(WidgetTester t, Role role, {String lang = 'en'}) async {
   await startFirebase(role);
@@ -29,8 +33,10 @@ Future<Rides> otherPerson(Role role, String phone) async {
       name: 'other', options: firebaseOptions(role));
   final auth = FirebaseAuth.instanceFor(app: app);
   final db = FirebaseFirestore.instanceFor(app: app);
-  await auth.useAuthEmulator(emulatorHost, 9099);
-  db.useFirestoreEmulator(emulatorHost, 8080);
+  if (emulatorHost.isNotEmpty) {
+    await auth.useAuthEmulator(emulatorHost, 9099);
+    db.useFirestoreEmulator(emulatorHost, 8080);
+  }
   final me = await Accounts(role, auth: auth, db: db).signUp(
       name: role == Role.driver ? 'Hassan Jabbar' : 'Zainab Kareem',
       phone: phone,
@@ -83,7 +89,7 @@ Future<void> shot(WidgetTester t, String name) async {
     final image = await box.toImage(pixelRatio: 2);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     final http = HttpClient();
-    final req = await http.post(emulatorHost, 9999, '/$name.png');
+    final req = await http.post('10.0.2.2', 9999, '/$name.png');
     req.add(png!.buffer.asUint8List());
     await (await req.close()).drain<void>();
     http.close();

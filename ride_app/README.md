@@ -4,7 +4,7 @@ Rider and driver apps for Iraq, from one codebase.
 
 - `lib/main_rider.dart` and `lib/main_driver.dart` start the two apps
 - `lib/core/iraq.dart` holds the fares, phone rules, map start and search radius
-- `firestore.rules` must be published in the Firebase project `ahmad-taxi-app`,
+- `firestore.rules` must be published in the Firebase project `ahmad-taxi-fd028`,
   with Email/Password sign-in switched on
 - `integration_test/` rides through both apps against a local Firebase
 

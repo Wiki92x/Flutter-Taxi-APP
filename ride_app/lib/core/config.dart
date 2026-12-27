@@ -8,17 +8,17 @@ enum Role { rider, driver }
 /// emulators instead of the real project.
 const emulatorHost = String.fromEnvironment('EMULATOR');
 
-const _projectId = 'ahmad-taxi-app';
+const _projectId = 'ahmad-taxi-fd028';
 
 /// Address suffix for the internal login behind each phone number.
 const loginDomain = '$_projectId.firebaseapp.com';
 
 FirebaseOptions firebaseOptions(Role role) => FirebaseOptions(
-      apiKey: 'AIzaSyB9QCTXksddsJhLGNnlvLsfm3Nz6ZwMhOM',
+      apiKey: 'AIzaSyCMb_MYTAn7urqlcL47zXzs8vUEeomw1GQ',
       appId: role == Role.rider
-          ? '1:927963060679:android:83fa1a9eb9d4378d8061e2'
-          : '1:927963060679:android:2841e613ba9bf5248061e2',
-      messagingSenderId: '927963060679',
+          ? '1:187704837216:android:eab254ebc5f43b00a7ef05'
+          : '1:187704837216:android:6114f3b54efbc4a7a7ef05',
+      messagingSenderId: '187704837216',
       projectId: _projectId,
       storageBucket: '$_projectId.firebasestorage.app',
     );

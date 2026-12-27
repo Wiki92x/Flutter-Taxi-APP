@@ -86,12 +86,14 @@ class _DriverHomeState extends State<DriverHome> {
   }
 
   void _onMine(List<Ride> rides) {
+    final before = _active?.status;
     setState(() {
       _mine = rides;
       _error = null;
     });
     final a = _active;
     if (a == null) return;
+    if (before != a.status) _fit();
     if (_following != a.id) {
       _following = a.id;
       _riderPhone = null;

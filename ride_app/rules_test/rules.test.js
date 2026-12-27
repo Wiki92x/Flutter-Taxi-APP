@@ -24,7 +24,7 @@ const request = (id = 'rider', over = {}) => {
 
 before(async () => {
   env = await initializeTestEnvironment({
-    projectId: 'ahmad-taxi-app',
+    projectId: 'ahmad-taxi-fd028',
     firestore: { rules: readFileSync('../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
   });
 });

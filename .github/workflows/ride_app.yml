@@ -25,7 +25,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
         working-directory: ride_app/rules_test
-      - run: ./rules_test/node_modules/.bin/firebase emulators:exec --project ahmad-taxi-app --only firestore "npm --prefix rules_test test"
+      - run: ./rules_test/node_modules/.bin/firebase emulators:exec --project ahmad-taxi-fd028 --only firestore "npm --prefix rules_test test"
 
   apk:
     runs-on: ubuntu-latest
@@ -53,7 +53,14 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix: { app: [rider, driver] }
+      max-parallel: 3
+      matrix:
+        app: [rider, driver]
+        where: [local]
+        host: [10.0.2.2]
+        include:
+          # The same rides on the real Firebase project.
+          - { app: both, where: live, host: '' }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -73,15 +80,17 @@ jobs:
         working-directory: ride_app/rules_test
       - name: Build first, so the phone emulator isn't fighting for memory
         run: |
+          app=${{ matrix.app == 'both' && 'rider' || matrix.app }}
           for try in 1 2 3; do
-            flutter build apk --debug --flavor ${{ matrix.app }} -t integration_test/${{ matrix.app }}_test.dart \
-              --target-platform android-x64 --dart-define=EMULATOR=10.0.2.2 && exit 0
+            flutter build apk --debug --flavor $app -t integration_test/${app}_test.dart \
+              --target-platform android-x64 --dart-define=EMULATOR=${{ matrix.host }} && exit 0
             sleep 20
           done
           exit 1
       - name: Start the local Firebase
+        if: matrix.where == 'local'
         run: |
-          JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH nohup ./rules_test/node_modules/.bin/firebase emulators:start --project ahmad-taxi-app > firebase.log 2>&1 &
+          JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH nohup ./rules_test/node_modules/.bin/firebase emulators:start --project ahmad-taxi-fd028 > firebase.log 2>&1 &
           for i in $(seq 60); do curl -s localhost:8080 >/dev/null && curl -s localhost:9099 >/dev/null && exit 0; sleep 2; done
           cat firebase.log; exit 1
       - uses: reactivecircus/android-emulator-runner@v2
@@ -92,10 +101,10 @@ jobs:
           profile: pixel_6
           disable-animations: true
           working-directory: ride_app
-          script: ./integration_test/run.sh ${{ matrix.app }}
+          script: ./integration_test/run.sh ${{ matrix.app }} ${{ matrix.host }}
       - name: Put the pictures on their own branch
         if: always()
         run: |
-          mkdir -p shots && cp firebase.log shots/ ; cd shots && git init -q -b shots-${{ matrix.app }} && git add .
+          mkdir -p shots && (cp firebase.log shots/ 2>/dev/null || true); date > shots/date.txt ; cd shots && git init -q -b shots-${{ matrix.app }} && git add .
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm shots
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-${{ matrix.app }}

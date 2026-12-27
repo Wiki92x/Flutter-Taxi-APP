@@ -71,10 +71,15 @@ class Panel extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        elevation: 12,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+          boxShadow: [
+            BoxShadow(
+                color: Color(0x33000000), blurRadius: 10, offset: Offset(0, -4))
+          ],
+        ),
         child: SafeArea(
           top: false,
           child: ConstrainedBox(
