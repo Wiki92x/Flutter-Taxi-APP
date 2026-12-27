@@ -12,16 +12,16 @@ adb emu geo fix 44.3661 33.3152
     sleep 2
   done ) &
 loop=$!
-# flutter test holds back its output, so pictures are simply taken all along.
-( n=100; while true; do
-    if adb shell dumpsys activity activities 2>/dev/null | grep -q "ResumedActivity.*com.ahmadtaxi"; then
-      adb exec-out screencap -p > shots/$app-$n.png; n=$((n+1))
-    fi
-    sleep 2
+# flutter test holds back its output, but the phone's own log is live.
+adb logcat -c
+( adb logcat -v raw -s flutter < /dev/null | while IFS= read -r row; do
+    case "$row" in *"SHOT "*) adb exec-out screencap -p < /dev/null > "shots/${row##*SHOT }.png" ;; esac
   done ) &
 pics=$!
-flutter test integration_test/${app}_test.dart --flavor $app \
+timeout 720 flutter test integration_test/${app}_test.dart --flavor $app \
   --dart-define=EMULATOR=10.0.2.2
 code=$?
 kill $loop $pics
+adb shell screencap -p /sdcard/end.png && adb pull /sdcard/end.png shots/zz-end.png
+pkill -f "adb logcat"
 exit $code
