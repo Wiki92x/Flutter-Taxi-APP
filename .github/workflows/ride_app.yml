@@ -73,8 +73,12 @@ jobs:
         working-directory: ride_app/rules_test
       - name: Build first, so the phone emulator isn't fighting for memory
         run: |
-          flutter build apk --debug --flavor ${{ matrix.app }} -t integration_test/${{ matrix.app }}_test.dart \
-            --target-platform android-x64 --dart-define=EMULATOR=10.0.2.2
+          for try in 1 2 3; do
+            flutter build apk --debug --flavor ${{ matrix.app }} -t integration_test/${{ matrix.app }}_test.dart \
+              --target-platform android-x64 --dart-define=EMULATOR=10.0.2.2 && exit 0
+            sleep 20
+          done
+          exit 1
       - name: Start the local Firebase
         run: |
           JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH nohup ./rules_test/node_modules/.bin/firebase emulators:start --project ahmad-taxi-app > firebase.log 2>&1 &

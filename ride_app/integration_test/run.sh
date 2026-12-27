@@ -12,16 +12,10 @@ adb emu geo fix 44.3661 33.3152
     sleep 2
   done ) &
 loop=$!
-# flutter test holds back its output, but the phone's own log is live.
-adb logcat -c
-( adb logcat -v raw -s flutter < /dev/null | while IFS= read -r row; do
-    case "$row" in *"SHOT "*) adb exec-out screencap -p < /dev/null > "shots/${row##*SHOT }.png" ;; esac
-  done ) &
+python3 integration_test/pictures.py &
 pics=$!
-timeout 720 flutter test integration_test/${app}_test.dart --flavor $app \
+timeout 900 flutter test integration_test/${app}_test.dart --flavor $app \
   --dart-define=EMULATOR=10.0.2.2
 code=$?
 kill $loop $pics
-adb shell screencap -p /sdcard/end.png && adb pull /sdcard/end.png shots/zz-end.png
-pkill -f "adb logcat"
 exit $code

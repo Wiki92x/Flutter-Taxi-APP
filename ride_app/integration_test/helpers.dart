@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:ahmad_taxi/app.dart';
 import 'package:ahmad_taxi/core/config.dart';
@@ -9,14 +11,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final _screen = GlobalKey();
 
 /// Real app on screen; the other person uses the same code without a screen.
 Future<void> openApp(WidgetTester t, Role role, {String lang = 'en'}) async {
   await startFirebase(role);
   await FirebaseAuth.instance.signOut();
   appLocale.value = Locale(lang);
-  await t.pumpWidget(TaxiApp(Accounts(role)));
+  await t.pumpWidget(RepaintBoundary(key: _screen, child: TaxiApp(Accounts(role))));
 }
 
 Future<Rides> otherPerson(Role role, String phone) async {
@@ -66,16 +71,23 @@ Future<void> fill(WidgetTester t, String key, String text) async {
   await t.pump(const Duration(milliseconds: 200));
 }
 
-/// The build script saves a picture of the phone when it sees this line.
+/// Sends a picture of the app to the small server in run.sh.
 Future<void> shot(WidgetTester t, String name) async {
   for (var i = 0; i < 15; i++) {
     await t.pump(const Duration(milliseconds: 100));
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
-  // Straight to the phone's log; a plain print is held back by the test.
-  Zone.root.print('SHOT $name');
-  for (var i = 0; i < 25; i++) {
-    await t.pump(const Duration(milliseconds: 100));
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+  try {
+    final box =
+        _screen.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await box.toImage(pixelRatio: 2);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    final http = HttpClient();
+    final req = await http.post(emulatorHost, 9999, '/$name.png');
+    req.add(png!.buffer.asUint8List());
+    await (await req.close()).drain<void>();
+    http.close();
+  } catch (e) {
+    debugPrint('No picture of $name: $e');
   }
 }
