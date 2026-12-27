@@ -16,10 +16,15 @@ adb emu geo fix 44.3661 33.3152
     sleep 2
   done ) &
 loop=$!
+# Installed with all permissions, so no system question covers the app.
+flutter build apk --debug --flavor $app -t integration_test/${app}_test.dart \
+  --target-platform android-x64 --dart-define=EMULATOR=$2 >/dev/null
+adb install -g -r build/app/outputs/flutter-apk/app-$app-debug.apk
 python3 integration_test/pictures.py &
 pics=$!
-timeout 900 flutter test integration_test/${app}_test.dart --flavor $app \
+timeout -k 10 600 flutter test integration_test/${app}_test.dart --flavor $app \
   --dart-define=EMULATOR=$2
 code=$?
+[ $code = 0 ] || timeout 20 adb exec-out screencap -p > shots/zz-$app-stopped-here.png
 kill $loop $pics
 exit $code

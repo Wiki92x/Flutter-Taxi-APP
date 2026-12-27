@@ -24,6 +24,10 @@ class _RiderHomeState extends State<RiderHome> {
   /// The ride seen while active, kept on screen after it ends.
   String? _following;
 
+  /// Rides the rider is done with. The database can still send an older
+  /// state of them for a moment after a cancel.
+  final _closed = <String>{};
+
   @override
   Widget build(BuildContext context) => Scaffold(
         body: StreamBuilder<List<Ride>>(
@@ -40,7 +44,8 @@ class _RiderHomeState extends State<RiderHome> {
               return const Center(child: CircularProgressIndicator());
             }
             Ride? ride;
-            for (final r in snap.data!) {
+            final rides = snap.data!.where((r) => !_closed.contains(r.id));
+            for (final r in rides) {
               if (r.isActive) {
                 ride = r;
                 _following = r.id;
@@ -48,7 +53,7 @@ class _RiderHomeState extends State<RiderHome> {
               }
             }
             if (ride == null && _following != null) {
-              for (final r in snap.data!) {
+              for (final r in rides) {
                 if (r.id == _following) ride = r;
               }
             }
@@ -65,7 +70,10 @@ class _RiderHomeState extends State<RiderHome> {
               ride: ride,
               rides: _rides,
               menu: menu,
-              onDone: () => setState(() => _following = null),
+              onDone: () => setState(() {
+                _closed.add(ride!.id);
+                _following = null;
+              }),
             );
           },
         ),
